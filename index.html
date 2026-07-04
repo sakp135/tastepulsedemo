@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taste Pulse — What does your music taste sound like today?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0E0C;
+    --panel:#131714;
+    --panel-2:#171C18;
+    --line:#242B26;
+    --green:#1DB954;
+    --green-soft:rgba(29,185,84,.14);
+    --text:#F2F5F2;
+    --muted:#98A59B;
+    --radius:14px;
+    --font-display:'Space Grotesk',sans-serif;
+    --font-body:'Manrope',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.6;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:660px;margin:0 auto;padding:56px 20px 96px}
+
+  /* ---------- header + pulse signature ---------- */
+  header{text-align:center;margin-bottom:48px}
+  .brand{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(2.4rem,7vw,3.4rem);
+    letter-spacing:-.02em;
+  }
+  .brand .accent{color:var(--green)}
+  .tagline{color:var(--muted);margin-top:10px;font-size:1.02rem}
+
+  .pulse{
+    display:flex;justify-content:center;align-items:flex-end;gap:5px;
+    height:44px;margin:22px auto 0;
+  }
+  .pulse span{
+    width:6px;border-radius:3px;background:var(--green);
+    height:8px;opacity:.85;
+    animation:idlePulse 1.6s ease-in-out infinite;
+    transition:height .18s ease;
+  }
+  .pulse span:nth-child(2n){animation-delay:.2s}
+  .pulse span:nth-child(3n){animation-delay:.45s}
+  .pulse span:nth-child(5n){animation-delay:.7s}
+  @keyframes idlePulse{0%,100%{transform:scaleY(1)}50%{transform:scaleY(2.2)}}
+  .pulse.excited span{animation-duration:.5s}
+  @media (prefers-reduced-motion:reduce){
+    .pulse span{animation:none;transform:scaleY(1.4)}
+  }
+
+  /* ---------- form ---------- */
+  form{display:flex;flex-direction:column;gap:26px}
+  .field label.q{
+    display:block;font-family:var(--font-display);font-weight:500;
+    font-size:1.06rem;margin-bottom:10px;
+  }
+  .field .hint{color:var(--muted);font-size:.86rem;margin-top:-6px;margin-bottom:10px;display:block}
+  textarea{
+    width:100%;min-height:96px;resize:vertical;
+    background:var(--panel);color:var(--text);
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;font:inherit;font-size:.98rem;
+  }
+  textarea::placeholder{color:#5E6B61}
+  textarea:focus,.chips input:focus-visible+span,button:focus-visible{
+    outline:2px solid var(--green);outline-offset:2px;
+  }
+  textarea:focus{border-color:var(--green);box-shadow:0 0 0 4px var(--green-soft);outline:none}
+
+  .pills{display:flex;flex-wrap:wrap;gap:10px}
+  .pills label{position:relative;cursor:pointer}
+  .pills input{position:absolute;opacity:0;pointer-events:none}
+  .pills span{
+    display:inline-block;padding:9px 18px;border-radius:999px;
+    border:1px solid var(--line);background:var(--panel);
+    color:var(--muted);font-size:.92rem;font-weight:600;
+    transition:all .15s ease;
+  }
+  .pills input:checked+span{
+    background:var(--green);border-color:var(--green);color:#06210F;
+  }
+  .pills input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
+  .pills span:hover{border-color:var(--green)}
+
+  .cta{
+    margin-top:8px;align-self:center;
+    background:var(--green);color:#06210F;
+    border:none;border-radius:999px;
+    padding:16px 40px;font-family:var(--font-display);
+    font-size:1.05rem;font-weight:700;letter-spacing:.01em;
+    cursor:pointer;transition:transform .12s ease,filter .15s ease;
+  }
+  .cta:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .cta:active{transform:translateY(0)}
+  .cta[disabled]{opacity:.55;cursor:wait;transform:none}
+
+  .error{
+    display:none;margin-top:18px;padding:14px 16px;border-radius:var(--radius);
+    border:1px solid #5A2A2A;background:#1E1212;color:#F0B9B9;font-size:.94rem;
+  }
+  .error.show{display:block}
+
+  /* ---------- results ---------- */
+  #results{display:none;margin-top:56px}
+  #results.show{display:block;animation:rise .5s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){#results.show{animation:none}}
+
+  .eyebrow{
+    font-size:.74rem;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--green);margin-bottom:10px;
+  }
+  .identity{
+    background:var(--panel-2);border:1px solid var(--line);
+    border-radius:var(--radius);padding:26px 24px;margin-bottom:36px;
+  }
+  .identity h2{
+    font-family:var(--font-display);font-size:1.5rem;font-weight:700;
+    margin-bottom:10px;letter-spacing:-.01em;
+  }
+  .identity p{color:#C9D3CB}
+
+  .tracklist h3,.fresh h3{
+    font-family:var(--font-display);font-size:1.2rem;font-weight:700;margin-bottom:16px;
+  }
+  .track{
+    display:grid;grid-template-columns:34px 1fr;gap:14px;
+    padding:16px 14px;border-radius:12px;border:1px solid transparent;
+    transition:background .15s ease;
+  }
+  .track:hover{background:var(--panel);border-color:var(--line)}
+  .track .num{
+    font-family:var(--font-display);font-weight:700;color:var(--muted);
+    font-size:1.05rem;padding-top:2px;text-align:right;
+  }
+  .track .title{font-weight:700;font-size:1.02rem}
+  .track .artist{color:var(--green);font-weight:600;font-size:.92rem}
+  .track .why{color:var(--muted);font-size:.92rem;margin-top:6px}
+
+  .fresh{margin-top:36px;border-top:1px solid var(--line);padding-top:28px}
+  .fresh p{color:#C9D3CB}
+
+  footer{margin-top:72px;text-align:center;color:#5E6B61;font-size:.82rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1 class="brand">Taste <span class="accent">Pulse</span></h1>
+    <p class="tagline">A snapshot of your music taste — as it sounds today, not last year.</p>
+    <div class="pulse" id="pulse" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </header>
+
+  <form id="tasteForm">
+    <div class="field">
+      <label class="q" for="mood">How are you feeling right now?</label>
+      <textarea id="mood" required placeholder="Restless after a long week. Want something that feels like driving at night…"></textarea>
+    </div>
+
+    <div class="field">
+      <label class="q" for="loves">Artists or songs you love RIGHT NOW</label>
+      <span class="hint">Not your all-time favourites — what's actually on repeat this week.</span>
+      <textarea id="loves" required placeholder="Fred again.., 'Nights' by Frank Ocean, that one Prateek Kuhad song…"></textarea>
+    </div>
+
+    <fieldset class="field" style="border:none">
+      <legend class="q">How long have you used Spotify?</legend>
+      <div class="pills" role="radiogroup">
+        <label><input type="radio" name="tenure" value="Less than 1 year" required><span>Less than 1 year</span></label>
+        <label><input type="radio" name="tenure" value="1–3 years"><span>1–3 years</span></label>
+        <label><input type="radio" name="tenure" value="3–7 years"><span>3–7 years</span></label>
+        <label><input type="radio" name="tenure" value="7+ years"><span>7+ years</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="field" style="border:none">
+      <legend class="q">How adventurous should we get?</legend>
+      <div class="pills" role="radiogroup">
+        <label><input type="radio" name="adventure" value="Stay close to what I love" checked><span>Stay close to what I love</span></label>
+        <label><input type="radio" name="adventure" value="Nudge me somewhere new"><span>Nudge me somewhere new</span></label>
+        <label><input type="radio" name="adventure" value="Surprise me completely"><span>Surprise me completely</span></label>
+      </div>
+    </fieldset>
+
+    <button type="submit" class="cta" id="goBtn">Discover My Current Taste</button>
+    <div class="error" id="errBox" role="alert"></div>
+  </form>
+
+  <section id="results" aria-live="polite">
+    <div class="identity">
+      <div class="eyebrow">Your Musical Identity Today</div>
+      <h2 id="identityTitle"></h2>
+      <p id="identityBody"></p>
+    </div>
+
+    <div class="tracklist">
+      <h3>Songs You Might Need To Hear Right Now</h3>
+      <div id="tracks"></div>
+    </div>
+
+    <div class="fresh">
+      <h3>Why These Recommendations Feel Fresh</h3>
+      <p id="freshBody"></p>
+    </div>
+  </section>
+
+  <footer>Taste Pulse · recommendations generated by AI, so double-check the deep cuts exist</footer>
+</div>
+
+<script>
+const form = document.getElementById('tasteForm');
+const btn = document.getElementById('goBtn');
+const errBox = document.getElementById('errBox');
+const results = document.getElementById('results');
+const pulse = document.getElementById('pulse');
+
+// Signature: pulse gets excited while you type
+let calmTimer;
+document.querySelectorAll('textarea').forEach(t => {
+  t.addEventListener('input', () => {
+    pulse.classList.add('excited');
+    clearTimeout(calmTimer);
+    calmTimer = setTimeout(() => pulse.classList.remove('excited'), 900);
+  });
+});
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errBox.classList.remove('show');
+  results.classList.remove('show');
+
+  const payload = {
+    mood: document.getElementById('mood').value.trim(),
+    loves: document.getElementById('loves').value.trim(),
+    tenure: form.tenure.value,
+    adventure: form.adventure.value
+  };
+
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = 'Reading your pulse…';
+  pulse.classList.add('excited');
+
+  try {
+    const res = await fetch('/api/discover', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      const detail = await res.json().catch(() => ({}));
+      throw new Error(detail.error || `Request failed (${res.status})`);
+    }
+    const data = await res.json();
+    render(data);
+  } catch (err) {
+    errBox.textContent = 'Could not generate recommendations: ' + err.message +
+      ' — try again in a moment (free models rate-limit occasionally).';
+    errBox.classList.add('show');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = original;
+    pulse.classList.remove('excited');
+  }
+});
+
+function render(d) {
+  document.getElementById('identityTitle').textContent = d.identity_title;
+  document.getElementById('identityBody').textContent = d.identity_body;
+  document.getElementById('freshBody').textContent = d.freshness;
+
+  const tracks = document.getElementById('tracks');
+  tracks.innerHTML = '';
+  (d.songs || []).slice(0, 5).forEach((s, i) => {
+    const row = document.createElement('div');
+    row.className = 'track';
+    row.innerHTML = `
+      <div class="num">${i + 1}</div>
+      <div>
+        <div class="title"></div>
+        <div class="artist"></div>
+        <div class="why"></div>
+      </div>`;
+    row.querySelector('.title').textContent = s.title;
+    row.querySelector('.artist').textContent = s.artist;
+    row.querySelector('.why').textContent = s.reason;
+    tracks.appendChild(row);
+  });
+
+  results.classList.add('show');
+  results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
